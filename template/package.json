@@ -1,0 +1,13 @@
+{
+  "name": "my-3d-web-game",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node forge/tools/forge.mjs build",
+    "play": "node forge/tools/forge.mjs play",
+    "gate": "node forge/tools/forge.mjs gate",
+    "status": "node forge/tools/forge.mjs status"
+  },
+  "dependencies": { "three": "0.170.0" },
+  "devDependencies": { "@fontsource/be-vietnam-pro": "^5.1.0", "@fontsource/bungee": "^5.1.0", "esbuild": "^0.24.0", "playwright": "^1.49.0" }
+}
