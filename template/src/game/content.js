@@ -32,23 +32,13 @@ export const PLAYER = { hp: 100, speed: 6.3, damage: 11, combo: [1, 1.1, 1.8], d
 export const DIFFICULTY = [{ hp: 0.75, damage: 0.6 }, { hp: 1, damage: 1 }, { hp: 1.3, damage: 1.7 }];
 export const FIRE = ['#ff5a1a', '#ffd98a'], SHADE = ['#6a3dff', '#ff9ae0'];
 
+// All player-facing words. Write them in the language the user chose; the interface has no text of its own.
 export const TEXT = {
-  vi: {
-    start: 'Bắt đầu', resume: 'Chơi tiếp', talk: 'Nói chuyện', again: 'Chơi lại', retry: 'Thử lại', pause: 'Tạm dừng', back: 'Tiếp tục', quit: 'Về màn hình chính',
-    music: 'Nhạc', effects: 'Âm thanh', graphics: 'Đồ hoạ', difficulty: 'Độ khó', levels: ['Dễ', 'Vừa', 'Khó'], quality: ['Nhẹ', 'Vừa', 'Đẹp'], shake: 'Rung màn hình', on: 'Bật', off: 'Tắt', full: 'Toàn màn hình',
-    keys: 'WASD di chuyển, J hoặc chuột đánh, Space lướt, K lốc lửa, L cầu lửa, E tương tác, Esc tạm dừng', pick: 'Chọn một ngọn lửa mang theo', dead: 'Đèn đã tắt', deadHint: 'Vệt đỏ dưới đất báo trước đòn đánh. Lướt xuyên qua đúng lúc sẽ làm thời gian chậm lại.',
-    win: 'Hòn đảo sáng trở lại', winHint: 'Cảm ơn bạn đã thắp đủ ba ngọn đèn.', boss: 'Kẻ Dập Lửa', phase: 'Kẻ Dập Lửa nổi giận', lit: 'Ngọn đèn đã sáng', perfect: 'Né chuẩn!',
-    goals: ['Nói chuyện với Bà Giữ Đèn', 'Thắp ngọn đèn thứ nhất', 'Thắp ngọn đèn thứ hai', 'Đánh bại Kẻ Dập Lửa', 'Hoàn thành'], cast: { keeper: 'Bà Giữ Đèn', hero: 'Lam' },
-    intro: [['keeper', 'Lam, ba ngọn đèn tắt cùng một đêm. Chuyện này chưa từng xảy ra.'], ['hero', 'Có gì đó đang đi dọc hòn đảo và thổi tắt chúng.'], ['keeper', 'Cầm lấy cây sào của ta. Con sẽ đi chứ?']], accept: 'Con đi ngay', ask: 'Nó là thứ gì vậy?', answer: [['keeper', 'Một người giữ đèn cũ. Ông ấy sợ lửa cháy hết, nên muốn dập trước.'], ['hero', 'Vậy con sẽ thắp lại cho ông ấy xem.']],
-    upgrades: [['Tim lửa', '+35 máu tối đa, hồi đầy máu'], ['Lưỡi nung', '+30% sát thương'], ['Gió đêm', 'Kỹ năng hồi nhanh hơn 35%']],
-  },
-  en: {
-    start: 'Start', resume: 'Continue', talk: 'Talk', again: 'Play again', retry: 'Try again', pause: 'Paused', back: 'Resume', quit: 'Main menu',
-    music: 'Music', effects: 'Sound', graphics: 'Graphics', difficulty: 'Difficulty', levels: ['Easy', 'Normal', 'Hard'], quality: ['Light', 'Medium', 'High'], shake: 'Screen shake', on: 'On', off: 'Off', full: 'Full screen',
-    keys: 'WASD to move, J or mouse to attack, Space to dash, K fire spin, L fireball, E to interact, Esc to pause', pick: 'Choose a flame to carry', dead: 'The lamp went out', deadHint: 'Red shapes on the ground show where an attack will land. Dash through at the last moment to slow time.',
-    win: 'The island is lit again', winHint: 'Thank you for lighting all three lamps.', boss: 'The Snuffer', phase: 'The Snuffer is furious', lit: 'The lamp is lit', perfect: 'Perfect dodge!',
-    goals: ['Talk to the Lamp Keeper', 'Light the first lamp', 'Light the second lamp', 'Defeat the Snuffer', 'Complete'], cast: { keeper: 'Lamp Keeper', hero: 'Lam' },
-    intro: [['keeper', 'Lam, three lamps went out in one night. That has never happened.'], ['hero', 'Something is walking the island and blowing them out.'], ['keeper', 'Take my pole. Will you go?']], accept: 'I am going now', ask: 'What is it?', answer: [['keeper', 'A lamp keeper, once. He feared the fire would burn out, so he puts it out first.'], ['hero', 'Then I will light it again and let him see.']],
-    upgrades: [['Ember heart', '+35 maximum health, full heal'], ['Tempered edge', '+30% damage'], ['Night wind', 'Skills recharge 35% faster']],
-  },
+  start: 'Start', resume: 'Continue', talk: 'Talk', again: 'Play again', retry: 'Try again', pause: 'Paused', back: 'Resume', quit: 'Main menu',
+  music: 'Music', effects: 'Sound', graphics: 'Graphics', difficulty: 'Difficulty', levels: ['Easy', 'Normal', 'Hard'], quality: ['Light', 'Medium', 'High'], shake: 'Screen shake', on: 'On', off: 'Off', full: 'Full screen',
+  keys: 'WASD to move, J or mouse to attack, Space to dash, K fire spin, L fireball, E to interact, Esc to pause', pick: 'Choose a flame to carry', dead: 'The lamp went out', deadHint: 'Red shapes on the ground show where an attack will land. Dash through at the last moment to slow time.',
+  win: 'The island is lit again', winHint: 'Thank you for lighting all three lamps.', boss: 'The Snuffer', phase: 'The Snuffer is furious', lit: 'The lamp is lit', perfect: 'Perfect dodge!',
+  goals: ['Talk to the Lamp Keeper', 'Light the first lamp', 'Light the second lamp', 'Defeat the Snuffer', 'Complete'], cast: { keeper: 'Lamp Keeper', hero: 'Lam' },
+  intro: [['keeper', 'Lam, three lamps went out in one night. That has never happened.'], ['hero', 'Something is walking the island and blowing them out.'], ['keeper', 'Take my pole. Will you go?']], accept: 'I am going now', ask: 'What is it?', answer: [['keeper', 'A lamp keeper, once. He feared the fire would burn out, so he puts it out first.'], ['hero', 'Then I will light it again and let him see.']],
+  upgrades: [['Ember heart', '+35 maximum health, full heal'], ['Tempered edge', '+30% damage'], ['Night wind', 'Skills recharge 35% faster']],
 };

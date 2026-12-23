@@ -47,4 +47,4 @@ Look at each picture very small. There should be one clear subject. Frame it wit
 
 ## Typography
 
-One display font with character, one very legible body font. Both must support the user's language: test real sentences with every accent, for example "Người thắp đèn giữ lửa". Fonts are embedded through `forge.config.json`; no network.
+One display font with character, one very legible body font. Both must support the user's language: test real sentences with every accent (é, ü, ş, ệ, ж, 灯): fonts often lack some of them. Fonts are embedded through `forge.config.json`; no network.

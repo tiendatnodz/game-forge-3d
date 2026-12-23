@@ -30,7 +30,7 @@ export async function play(root = '.', { quick = false, minutes = 14, headed = f
   const stampPage = await browser.newPage();
 
   async function open(viewport, { mobile = false, query = '', storage } = {}) {
-    const ctx = await browser.newContext({ viewport, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: 1, storageState: storage, locale: cfg.locale || 'vi-VN' });
+    const ctx = await browser.newContext({ viewport, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: 1, storageState: storage, locale: cfg.locale || 'en-US' });
     const page = await ctx.newPage(), problems = [];
     const add = (s) => { if (!NOISE.test(s) && problems.length < 12 && !problems.includes(s)) problems.push(s); };
     page.on('pageerror', (e) => add('Exception: ' + (e.stack || e).toString().slice(0, 500)));

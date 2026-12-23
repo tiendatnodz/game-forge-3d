@@ -1,4 +1,4 @@
-// Plays "Giao Tín Hiệu": plans a route over the islands, waits for sweepers, stuns hunters.
+// Plays "Signal Courier": plans a route over the islands, waits for sweepers, stuns hunters.
 export const controls = [{ name: 'pulse', key: 'KeyJ', works: (a, b) => b.player.pulse > a.player.pulse }, { name: 'dash', key: 'Space', works: (a, b) => b.player.dash > a.player.dash }];
 export const start = async (g) => { await g.click('#row button:last-child'); await g.until((s) => s.mode === 'play', 5); };
 export const resume = async (g) => { await g.click('#row button:first-child'); await g.until((s) => s.mode === 'play', 5); };

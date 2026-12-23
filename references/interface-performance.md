@@ -20,7 +20,7 @@ Only what changes decisions now: health, skills, goal. Everything else goes into
 
 ## Input
 
-- Use `event.code` (physical key), not `event.key`. WASD must also work with a Vietnamese input method or a French keyboard.
+- Use `event.code` (physical key), not `event.key`. WASD must also work with a French keyboard or an input method for another language (Chinese, Vietnamese, Japanese).
 - When the window loses focus: release all keys and pause.
 - When a menu opens: forget buffered presses, but keep keys that are still physically down. Otherwise the player stands still after closing it.
 - Touch: joystick appears where the thumb lands. Multi-touch must work: move and attack simultaneously.

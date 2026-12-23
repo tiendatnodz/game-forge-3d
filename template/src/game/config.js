@@ -1,7 +1,7 @@
 // The brief decides these values. URL parameters (?style=neon&camera=third) override them for comparison only.
 const q = new URLSearchParams(location.search);
 export const CONFIG = {
-  title: 'Người Thắp Đèn',
+  title: 'The Lamplighter',
   saveKey: 'forge-demo',
   saveVersion: 2,
   style: q.get('style') || 'toon',   // toon | lowpoly | clay | pixel | neon | realistic

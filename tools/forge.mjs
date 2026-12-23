@@ -71,7 +71,7 @@ const GATES = [
   }],
   ['BUILD', 'The game builds and is not the sample with a new name', async () => {
     const e = [], c = J('forge.config.json'), sample = new Set(J('forge/state.json').sample), own = lines('src'), size = (a) => a.join('').length, same = size(own.filter((l) => sample.has(l))) / Math.max(1, size(own));
-    if (c.title === 'Người Thắp Đèn') e.push('forge.config.json still has the sample title.');
+    if (c.title === 'The Lamplighter') e.push('forge.config.json still has the sample title.');
     if (size(own) < 6000) e.push('There is almost no game code yet.');
     if (same > 0.6) e.push(`${Math.round(same * 100)}% of the game code is copied from the sample (limit 60%). Characters, content and rules must be yours.`);
     if (/saveKey:\s*'forge-demo'/.test(own.join('\n'))) e.push('config.js still uses the sample saveKey.');

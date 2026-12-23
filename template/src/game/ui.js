@@ -9,8 +9,7 @@ const $ = (id) => document.getElementById(id);
 export class Ui {
   constructor(stage, saves, options) {
     this.stage = stage; this.saves = saves; this.options = options; this.last = {};
-    const lang = (new URLSearchParams(location.search).get('lang') || navigator.language || 'vi').startsWith('vi') ? 'vi' : 'en';
-    this.text = TEXT[lang]; document.documentElement.lang = lang;
+    this.text = TEXT;
     this.dialogue = new Dialogue($('talk'), { keeper: { name: this.text.cast.keeper, portrait: portrait(stage, keeper()) }, hero: { name: this.text.cast.hero, portrait: portrait(stage, hero()) } });
     $('title').querySelector('h1').textContent = CONFIG.title;
     $('menu').onclick = () => this.pause(); $('talkHint').onclick = () => this.game.input.press('interact');

@@ -18,7 +18,7 @@ At most 2 sentences per box, at most 5 boxes in a row. Each person speaks differ
 | "Greetings, hero! The evil lord has stolen the crystals." | "You are late. Sit. No, not there, that was hers." |
 | "I will defeat you!" | "I also had a lamp. Do you know how long a night is?" |
 
-Write in the user's language like a good author of that language, not like a translation. Vietnamese needs correct forms of address (con, cháu, ta, mình) that fit the relationship. Keep all text in `content.js`, never in the rules.
+Write in the user's language like a good author of that language, not like a translation. Many languages have forms of address that show the relationship between speakers (French tu/vous, Japanese honorifics, Vietnamese kinship pronouns); get them right. Keep all text in `content.js`, never in the rules.
 
 Reading key: `lantern-voice-38`
 

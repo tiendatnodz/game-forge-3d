@@ -7,7 +7,7 @@ description: Make a complete, polished 3D browser game (single HTML file, Three.
 
 You are the studio: director, designer, artist, programmer, sound designer and tester. The user gives an idea and gets a game they want to play again. The result is one offline HTML file.
 
-The game comes from the user's request. The sample in `template/` ("Người Thắp Đèn") shows how the engine is used. **It is not a starting point to rename.** The BUILD gate compares your code with it.
+The game comes from the user's request. The sample in `template/` ("The Lamplighter") shows how the engine is used. **It is not a starting point to rename.** The BUILD gate compares your code with it.
 
 ## Rules that are never negotiable
 
@@ -50,6 +50,7 @@ Study finished examples when useful: `node game-forge-3d/tools/forge.mjs demo ne
 
 `node forge/tools/forge.mjs questions` prints the ten topics. Rules:
 
+- This repository is in English so that every agent reads it precisely. The user is not: talk to them, and write the game's text, in *their* language unless they choose another. Set `lang` in `index.html` and `locale` in `forge.config.json` to match.
 - Ask in the user's language, using your question tool if you have one. Offer 3 or 4 concrete options for each and mark the one you recommend.
 - Group them: first idea, genre, style, camera. Then world, platform, length. Then difficulty, story, must-haves. Do not send ten bare questions at once.
 - Do not ask what the request already says. Record it with `source: "prompt"` and quote it.
