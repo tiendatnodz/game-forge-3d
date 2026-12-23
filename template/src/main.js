@@ -45,10 +45,10 @@ for (const v of ['click', 'touchend', 'keydown']) addEventListener(v, gesture, {
 document.addEventListener('visibilitychange', () => { if (document.hidden) { input.reset(); if (game.mode === 'play') { ui.persist(); ui.pause(); } } });
 
 const STEP = 1 / 60;
-let last = performance.now(), acc = 0;
+let last = performance.now(), acc = 0, held = false;
 function frame(now) {
   requestAnimationFrame(frame);
-  const raw = Math.min((now - last) / 1000, TEST ? 0.35 : 0.1); last = now; acc += raw;
+  const raw = Math.min((now - last) / 1000, TEST ? 0.35 : 0.1); last = now; if (!held) acc += raw;
   while (acc >= STEP) { acc -= STEP; input.step(STEP); game.step(STEP); }
   ui.step(raw); stage.render(raw, game.p);
 }
@@ -67,7 +67,7 @@ window.__GAME__ = {
       goal: game.goal(), arena: !!game.arena, talk: ui.dialogue.open, upgrades: [...game.save.upgrades], basis: rig.basis(), stuck: false, cheats, fps: Math.round(stage.fps), quality: stage.quality, rotated: !!stage.rot,
       gpu: { geometries: i.memory.geometries, textures: i.memory.textures, calls: i.render.calls, triangles: i.render.triangles, programs: i.programs?.length } };
   },
-  /** Quality only, never rules: lets the tester take pictures at full quality. Returns the previous level. */
-  view(level) { const q = stage.quality; stage.auto = false; stage.setQuality(level); return q; },
+  /** For pictures only: full quality, and time stands still so the moment is not missed. Returns the previous level. */
+  view(level, hold = false) { held = hold; const q = stage.quality; stage.auto = false; stage.setQuality(level); return q; },
   debug: { teleport: cheat((x, z) => Object.assign(game.p, { x, z })), god: cheat((on) => (game.god = on)), checkpoint: cheat((step) => { game.save.step = step; ui.begin(game.save); }), power: cheat((k) => (game.save.power = k)) },
 };

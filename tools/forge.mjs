@@ -42,7 +42,8 @@ const RUBRIC = { fun: 'Are decisions interesting in the first minute?', feel: 'D
 
 /* ---------- gates: each returns a list of reasons why it is closed ---------- */
 const toolsHash = (d) => createHash('sha256').update(files(d).map((f) => fs.readFileSync(f, 'utf8')).join('')).digest('hex').slice(0, 16);
-const lines = (d) => (has(d) ? files(d).filter((f) => /\.(m?js|ts)$/.test(f)) : []).flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l.length > 14));
+/** All code that belongs to the game itself: everything in src except the engine. */
+const lines = (d) => (has(d) ? files(d).filter((f) => /\.(m?js|ts)$/.test(f) && !/[\\/]engine[\\/]/.test(f)) : []).flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l.length > 14));
 const report = () => (has('forge/report.json') ? J('forge/report.json') : null);
 const GATES = [
   ['CLONE', 'The skill was cloned and all eight references were read', async () => {
@@ -69,10 +70,10 @@ const GATES = [
     return e;
   }],
   ['BUILD', 'The game builds and is not the sample with a new name', async () => {
-    const e = [], c = J('forge.config.json'), sample = new Set(J('forge/state.json').sample), own = lines('src/game'), same = own.filter((l) => sample.has(l)).length / Math.max(1, own.length);
+    const e = [], c = J('forge.config.json'), sample = new Set(J('forge/state.json').sample), own = lines('src'), size = (a) => a.join('').length, same = size(own.filter((l) => sample.has(l))) / Math.max(1, size(own));
     if (c.title === 'Người Thắp Đèn') e.push('forge.config.json still has the sample title.');
-    if (own.length < 60) e.push('src/game holds almost no code.');
-    if (same > 0.6) e.push(`${Math.round(same * 100)}% of src/game is copied from the sample (limit 60%). Characters, content and rules must be yours.`);
+    if (size(own) < 6000) e.push('There is almost no game code yet.');
+    if (same > 0.6) e.push(`${Math.round(same * 100)}% of the game code is copied from the sample (limit 60%). Characters, content and rules must be yours.`);
     if (/saveKey:\s*'forge-demo'/.test(own.join('\n'))) e.push('config.js still uses the sample saveKey.');
     if (/__GAME__\s*\.\s*debug|\.debug\./.test(fs.readFileSync('forge/driver.mjs', 'utf8').replace(/^\s*\/\/.*$/gm, ''))) e.push('forge/driver.mjs uses debug cheats.');
     const stub = files('src').filter((f) => /\.(m?js|css|html)$/.test(f) && /\b(TODO|FIXME|coming soon)\b/i.test(fs.readFileSync(f, 'utf8'))); if (stub.length) e.push('Unfinished markers in: ' + stub.join(', '));
@@ -125,11 +126,21 @@ const commands = {
     fs.renameSync(path.join(dir, 'gitignore.txt'), path.join(dir, '.gitignore'));
     const F = (f) => path.join(dir, 'forge', f);
     fs.cpSync(HERE, F('tools'), { recursive: true }); fs.cpSync(path.join(SKILL, 'references'), F('docs'), { recursive: true }); fs.copyFileSync(path.join(SKILL, 'SKILL.md'), F('SKILL.md'));
-    W(F('state.json'), { skillCommit: commit, created: new Date().toISOString(), tools: toolsHash(HERE), runs: [], sample: [...new Set(lines(path.join(SKILL, 'template/src/game')))] });
+    W(F('state.json'), { skillCommit: commit, created: new Date().toISOString(), tools: toolsHash(HERE), runs: [], sample: [...new Set(lines(path.join(SKILL, 'template/src')))] });
     W(F('reading.json'), Object.fromEntries(DOCS.map((d) => [d, { key: '', apply: '' }])));
     W(F('brief.json'), { userPrompt: '', answers: Object.fromEntries(Object.entries(QUESTIONS).map(([k, q]) => [k, { question: q, source: '', quote: '', decision: '' }])), confirmed: false, confirmation: '' });
     fs.writeFileSync(F('DESIGN.md'), '# Design\n\n' + Object.entries(DESIGN).map(([k, v]) => `## ${k}\n\n> ${v}\n`).join('\n')); W(F('bugs.json'), []);
     console.log(`Game folder ready: ${dir}\n\nNext:\n  cd ${dir} && npm install && npx playwright install chromium\n  1. Read all of forge/docs, fill in forge/reading.json\n  2. Ask the user the questions in forge/brief.json\n  node forge/tools/forge.mjs gate`);
+  },
+  /** Build and play a finished example, without gates. Used to study it and to test this repository itself. */
+  async demo() {
+    const [name = 'sample', dir = `demo-${name}`] = args.filter((a) => !a.startsWith('--')), ex = path.join(SKILL, 'examples', name);
+    if (name !== 'sample' && !has(ex)) die('Demos: sample, ' + fs.readdirSync(path.join(SKILL, 'examples')).join(', ')); if (has(dir)) die(`${dir} already exists.`);
+    fs.cpSync(path.join(SKILL, 'template'), dir, { recursive: true, filter: (f) => !/node_modules|dist$/.test(path.relative(SKILL, f)) });
+    if (name !== 'sample') { fs.rmSync(path.join(dir, 'src/game'), { recursive: true }); fs.cpSync(ex, dir, { recursive: true }); }
+    execFileSync('npm', ['install', '--no-audit', '--no-fund'], { cwd: dir, stdio: 'inherit', shell: process.platform === 'win32' });
+    process.chdir(dir); const r = await build(); console.log(`Built ${path.resolve(r.file)}: ${r.kb} KB`);
+    if (args.includes('--play')) { const { play } = await import('./play.mjs'), p = await play('.', { quick: args.includes('--quick') }); console.log(`${p.checks.filter((c) => c.ok).length}/${p.checks.length} checks passed`); if (!p.passed) process.exitCode = 1; }
   },
   async questions() { Object.entries(QUESTIONS).forEach(([k, q], i) => console.log(`${i + 1}. [${k}] ${q}`)); },
   async gate() { inProject(); if ((await gates()) < GATES.length) process.exitCode = 1; },

@@ -19,6 +19,8 @@ export const resume = async (g) => { await g.click('#titleMenu .btn.p'); await g
 /** Touch: the stick zone, the button to tap, and what must change. */
 export const touch = { stick: '#stick', button: '[data-a=attack]', works: (a, b) => b.player.state === 'attack', targets: ['#actions button', '#menu'] };
 
+/** Photograph a skill only after the game confirms that it started. Never guess with a fixed wait. */
+async function cast(g, cooldown, name) { if (await g.until((s) => s.player[cooldown] > 0, 0.6)) { await g.wait(0.12); await g.shotOnce(name); } }
 async function dialogue(g, s) {
   if (await g.visible('.choices button')) return g.click('.choices button');
   if (s.talk) return g.press('KeyE');
@@ -40,8 +42,8 @@ export async function think(g, s, mem) {
   if (s.boss) await g.shotOnce(s.boss.phase > 1 ? 'boss-phase-2' : 'boss'); else await g.shotOnce(`fight-${s.step}`);
   const danger = live.find((o) => o.state === 'wind' && Math.hypot(o.x - p.x, o.z - p.z) < 6);
   if (danger && p.dashCd <= 0) { mem.side = -(mem.side || 1); const l = Math.hypot(dx, dz) || 1; await g.steer(s, (-dz / l) * mem.side, (dx / l) * mem.side); return g.press('Space'); }
-  if (d < 3.4 && p.cd1 <= 0) { await g.press('KeyK'); await g.wait(0.25); return g.shotOnce('skill-1'); }
-  if (d < 11 && p.cd2 <= 0) return g.press('KeyL');
+  if (d < 3.4 && p.cd1 <= 0) { await g.press('KeyK'); return cast(g, 'cd1', 'skill-1'); }
+  if (d < 11 && p.cd2 <= 0) { await g.press('KeyL'); return cast(g, 'cd2', 'skill-2'); }
   if (d > 1.7) return g.steer(s, dx, dz);
   await g.stop(); return g.press('KeyJ');
 }

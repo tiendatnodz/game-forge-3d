@@ -12,6 +12,7 @@
 | `isWin`, `isLose`, `progress` | How to read the state |
 | `lose(g, s)` | How to lose on purpose |
 | `pause`, `resume`, `touch` | Menus, save, phone |
+| `resume` is optional | Leave it out only if the game has no save |
 | `steers = false`, `noDefeat = true` | For games without walking or without defeat |
 
 Available: `g.press(key, seconds)`, `g.hold(...keys)`, `g.stop()`, `g.steer(s, dx, dz)`, `g.click(selector)`, `g.visible(selector)`, `g.until(test, seconds)`, `g.wait(seconds)`, `g.shotOnce(name)`.

@@ -54,7 +54,7 @@ export async function play(root = '.', { quick = false, minutes = 14, headed = f
       async shotOnce(name) { if (!taken.has(name)) { taken.add(name); await g.shot(name); } },
       /** The code printed under the picture proves that a reviewer opened it. Only its hash is stored. */
       async shot(name) {
-        const q = await page.evaluate(() => window.__GAME__.view?.(2)), f = (await g.state()).frames; // pictures are judged at full quality
+        const q = await page.evaluate(() => window.__GAME__.view?.(2, true)), f = (await g.state()).frames; // pictures are judged at full quality
         await page.waitForFunction((n) => window.__GAME__.state().frames > n + 1, f, { timeout: 15000 }).catch(() => {});
         const png = await page.screenshot(), code = Array.from(crypto.randomBytes(6), (b) => 'ACDEFHJKLMNPRTUVWXY34679'[b % 24]).join(''), v = page.viewportSize(); if (q !== undefined) await page.evaluate((n) => window.__GAME__.view(n), q);
         await stampPage.setViewportSize({ width: v.width, height: v.height + 34 });
@@ -80,6 +80,7 @@ export async function play(root = '.', { quick = false, minutes = 14, headed = f
   const guard = async (id, fn) => { try { await fn(); } catch (e) { check(id, false, 'The tester could not finish: ' + (e.message || e).split('\n')[0]); } };
   const DESK = { width: 1280, height: 720 };
 
+  let mid = null; // the save as it was right after the first real progress
   try {
     log('1. Start and controls');
     await guard('boot', async () => {
@@ -102,8 +103,8 @@ export async function play(root = '.', { quick = false, minutes = 14, headed = f
 
     log('2. Full play-through with real keys');
     await guard('play-through', async () => {
-      const g = await open(quick ? { width: 960, height: 540 } : DESK), t0 = Date.now(), end = t0 + (quick ? 4 : minutes) * 60000, mem = {}; let s = await g.state(), deaths = 0, was = false, last = '', since = Date.now(), nan = false, saved = null, peak = { calls: 0, triangles: 0 }; const trail = [];
-      await D.start(g); if (D.initialSave) saved = await g.ctx.storageState();
+      const g = await open(quick ? { width: 960, height: 540 } : DESK), t0 = Date.now(), end = t0 + (quick ? 4 : minutes) * 60000, mem = {}; let s = await g.state(), deaths = 0, was = false, last = '', since = Date.now(), nan = false, peak = { calls: 0, triangles: 0 }; const trail = [];
+      await D.start(g);
       while (Date.now() < end) {
         s = await g.state(); if (D.isWin(s)) break;
         const L = D.isLose(s); if (L && !was) { deaths++; log(`     lost at step ${D.progress(s)}`); } was = L;
@@ -111,7 +112,7 @@ export async function play(root = '.', { quick = false, minutes = 14, headed = f
         peak = { calls: Math.max(peak.calls, s.gpu.calls), triangles: Math.max(peak.triangles, s.gpu.triangles) };
         const key = [D.progress(s), s.mode, Math.round((s.player?.x || 0) / 2), Math.round((s.player?.z || 0) / 2), (s.foes || []).map((f) => Math.round(f.hp)).join()].join('|');
         if (key !== last) { last = key; since = Date.now(); } else if (Date.now() - since > 25000) { await g.shot('stuck'); break; }
-        if (trail.at(-1)?.step !== D.progress(s)) { trail.push({ step: D.progress(s), at: Math.round((Date.now() - t0) / 1000), t: Math.round(s.t), hp: s.player?.hp }); log(`     step ${D.progress(s)} after ${trail.at(-1).at} s`); saved = await g.ctx.storageState(); }
+        if (trail.at(-1)?.step !== D.progress(s)) { trail.push({ step: D.progress(s), at: Math.round((Date.now() - t0) / 1000), t: Math.round(s.t), hp: s.player?.hp }); log(`     step ${D.progress(s)} after ${trail.at(-1).at} s`); if (trail.length === 2) mid = { step: D.progress(s), storage: await g.ctx.storageState() }; }
         await D.think(g, s, mem);
       }
       await g.stop(); s = await g.state(); const won = D.isWin(s);
@@ -120,7 +121,7 @@ export async function play(root = '.', { quick = false, minutes = 14, headed = f
       check('game-can-be-finished', won, won ? `${report.run.seconds} s, ${deaths} defeats` : `Stopped at step ${D.progress(s)}, mode ${s.mode}. Player ${JSON.stringify(s.player)}, foes ${JSON.stringify(s.foes)}`);
       check('no-cheats', s.cheats === 0, `${s.cheats} debug calls`); check('no-invalid-numbers', !nan);
       check('draw-calls', peak.calls <= cfg.budgets.maxDrawCalls, `${peak.calls} of ${cfg.budgets.maxDrawCalls}`); check('triangles', peak.triangles <= cfg.budgets.maxTriangles, `${peak.triangles} of ${cfg.budgets.maxTriangles}`);
-      check('no-errors-play', !g.problems.length, g.problems.join('\n')); report.saved = !!saved; await g.ctx.close();
+      check('no-errors-play', !g.problems.length, g.problems.join('\n')); await g.ctx.close();
     });
     if (!quick) {
       log('3. Losing, retrying, saving, leaks');
@@ -130,9 +131,12 @@ export async function play(root = '.', { quick = false, minutes = 14, headed = f
         if (check('can-lose', D.isLose(s), 'An unattended player must eventually lose. If your game has no defeat, export noDefeat = true.' ) ) {
           await g.wait(0.3); await g.shotOnce('defeat'); const at = D.progress(s), mem0 = s.gpu.geometries; await D.think(g, s, {}); s = await g.until((v) => !D.isLose(v), 6); check('retry-works', s, s && `returns to step ${D.progress(s)}`); check('retry-keeps-progress', s && D.progress(s) >= at);
           await g.wait(1); const g1 = (await g.state()).gpu.geometries; check('no-geometry-leak', g1 - mem0 <= cfg.budgets.maxGeometryGrowth, `${mem0} then ${g1}`);
-          await g.page.reload(); await g.page.waitForFunction(() => window.__GAME__?.state().frames > 3, null, { timeout: 60000 }); await D.resume(g); s = await g.state(); check('save-survives-reload', D.progress(s) >= at, `step ${at} before, ${D.progress(s)} after`);
         }
         check('no-errors-retry', !g.problems.length, g.problems.join('\n')); await g.ctx.close();
+      });
+      if (D.resume) await guard('save-and-reload', async () => {
+        if (!mid) return check('save-and-reload', false, 'The play-through never reached a second step, so saving could not be tested. For a game without saving, do not export resume.');
+        const g = await open({ width: 960, height: 540 }, { storage: mid.storage }); await D.resume(g); const s = await g.state(); check('save-and-reload', D.progress(s) === mid.step, `saved at step ${mid.step}, a fresh browser continues at step ${D.progress(s)}`); check('no-errors-reload', !g.problems.length, g.problems.join('\n')); await g.ctx.close();
       });
       log('4. Random input');
       await guard('random-input', async () => {

@@ -44,6 +44,8 @@ Read all eight files in `forge/docs/` from start to end. Each contains a reading
 | `interface-performance` | Phones, full screen, saves, frame rate |
 | `playtesting` | Driver, gates, how to review pictures |
 
+Study finished examples when useful: `node game-forge-3d/tools/forge.mjs demo neon-courier` builds one. They show how far the engine stretches; they are not material to copy.
+
 ## 1. Ask the user — gate BRIEF
 
 `node forge/tools/forge.mjs questions` prints the ten topics. Rules:

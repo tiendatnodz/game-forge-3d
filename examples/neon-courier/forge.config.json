@@ -1,0 +1,6 @@
+{
+  "title": "Giao Tín Hiệu",
+  "entry": "src/main.js",
+  "fonts": { "Body": { "package": "be-vietnam-pro", "weights": [500, 700] }, "Display": { "package": "chakra-petch", "weights": [700] } },
+  "budgets": { "maxKB": 3500, "minFps": 40, "maxDrawCalls": 260, "maxTriangles": 900000, "maxGeometryGrowth": 24 }
+}

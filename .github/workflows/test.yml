@@ -1,0 +1,20 @@
+name: Play both games
+on: [push, pull_request, workflow_dispatch]
+permissions: { contents: read }
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { game: [sample, neon-courier] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/forge.mjs demo ${{ matrix.game }} game
+      - run: npx playwright install --with-deps chromium
+        working-directory: game
+      - run: node -e "import('../tools/play.mjs').then(m=>m.play('.')).then(r=>process.exit(r.passed?0:1))"
+        working-directory: game
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "${{ matrix.game }}", path: "game/forge/shots\ngame/forge/report.json\ngame/dist/index.html" }
